@@ -1,6 +1,6 @@
 # Codex repository guidance
 
-This file governs Codex runs started from this repository root.
+This file governs Codex runs started from this repository root. The patch-specific sections below remain applicable to explicitly selected legacy patch execution. For owner-authorized direct governance maintenance, follow the canonical authority and the exact-byte direct propagation procedure in README.md and RULE.GOV.0505. Hosted central sync, toolkit publication and snapshot workflows are retired; preserve native validation and version discipline.
 
 ## Repository role
 

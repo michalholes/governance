@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib
+import json
 import sys
 from pathlib import Path
 
@@ -106,3 +107,28 @@ def test_build_workflow_effective_context_returns_authority_ordered_payload() ->
         "rule.shared": "Shared rule",
         "rule.child": "Child rule",
     }
+
+
+def test_audiomason_direct_access_rules_reachable_in_both_entry_modes() -> None:
+    _gov_navigator, _rc_resolver, workflow_effective_context = _load_governance_modules()
+    corpus = REPO_ROOT / "governance" / "governance.jsonl"
+    objects = [
+        json.loads(line) for line in corpus.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    expected = [f"RULE.GOV.050{index}" for index in range(1, 7)]
+    rules = {obj["id"]: obj["statement"] for obj in objects if obj["type"] == "rule"}
+    for scope, mode in (("authority_scope", "discovery"), ("implementation_scope", "final")):
+        (entry,) = (
+            obj
+            for obj in objects
+            if obj["type"] == "workflow_step"
+            and obj.get("entry_scope") == scope
+            and obj.get("entry_mode") == mode
+        )
+        ctx = workflow_effective_context.build_workflow_effective_context(objects, entry["id"])
+        assert "CAP.GOV.AUDIOMASON_DIRECT_ACCESS_COORDINATION" in ctx["effective_capabilities"]
+        selected = [rule_id for rule_id in ctx["effective_rule_ids"] if rule_id in expected]
+        assert selected == expected
+        for rule_id in expected:
+            assert ctx["effective_full_rule_text"][rule_id] == rules[rule_id]
