@@ -1,10 +1,10 @@
-{"type":"meta","id":"META.LOCAL.GOVERNANCE","version":"1.0.1","description":"Cross-repo governance rules for agents with direct repository access; legacy patch ceremony is omitted. Includes scoped AudioMason2 direct-access coordination."}
+{"type":"meta","id":"META.LOCAL.GOVERNANCE","version":"1.0.2","description":"Cross-repo governance rules for agents with direct repository access; legacy patch ceremony is omitted. Includes scoped AudioMason2 direct-access coordination."}
 {"type": "rule", "id": "LOCAL.ARCH.001", "area": "anti-monolith", "statement": "A file with >= 1300 LOC must not grow: +0 LOC, +0 exports, +0 internal imports allowed."}
 {"type": "rule", "id": "LOCAL.ARCH.002", "area": "anti-monolith", "statement": "A file with >= 900 LOC has restricted growth: max +20 LOC, +2 exports, +1 internal import per change."}
 {"type": "rule", "id": "LOCAL.ARCH.003", "area": "anti-monolith", "statement": "A new file must not exceed 400 LOC, 25 exports, or 15 internal imports at creation."}
 {"type": "rule", "id": "LOCAL.ARCH.004", "area": "anti-monolith", "statement": "Catchall filenames are forbidden: utils.py, helpers.py, common.py, misc.py and equivalent JS variants."}
 {"type": "rule", "id": "LOCAL.ARCH.005", "area": "anti-monolith", "statement": "Catchall directories are forbidden: utils/, helpers/, common/, misc/."}
-{"type": "rule", "id": "LOCAL.ARCH.006", "area": "anti-monolith", "statement": "A single change touching 3 or more distinct ownership areas (src, plugins, scripts, tests, docs, badguys) is forbidden."}
+{"type": "rule", "id": "LOCAL.ARCH.006", "area": "anti-monolith", "statement": "A change must not mix unrelated product or plugin ownership areas. Tests and documentation for that change belong to it and are not counted as separate ownership areas. Sequence large changes by dependency, not by a mechanical area count."}
 {"type": "rule", "id": "LOCAL.ARCH.007", "area": "anti-monolith", "statement": "Creating a hub module is forbidden: a file gaining >= 5 new importers and >= 3 new exports (fan-in hub), or >= 5 new imports and >= 100 new LOC (fan-out hub)."}
 {"type": "rule", "id": "LOCAL.ARCH.008", "area": "anti-monolith", "statement": "Cross-area coupling that breaks plugin or ownership boundaries is an architectural violation."}
 {"type": "rule", "id": "LOCAL.ARCH.009", "area": "anti-monolith", "statement": "If a monolith violation is detected, correct it before addressing any other issue (lint, types, tests)."}
