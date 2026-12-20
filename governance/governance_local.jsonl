@@ -1,4 +1,4 @@
-{"type":"meta","id":"META.LOCAL.GOVERNANCE","version":"1.0.3","description":"Cross-repo governance rules for agents with direct repository access; legacy patch ceremony is omitted. Includes scoped AudioMason2 direct-access coordination."}
+{"type":"meta","id":"META.LOCAL.GOVERNANCE","version":"1.0.4","description":"Cross-repo governance rules for agents with direct repository access; legacy patch ceremony is omitted. Includes scoped AudioMason2 direct-access coordination."}
 {"type": "rule", "id": "LOCAL.ARCH.001", "area": "anti-monolith", "statement": "A file with >= 1300 LOC must not grow: +0 LOC, +0 exports, +0 internal imports allowed."}
 {"type": "rule", "id": "LOCAL.ARCH.002", "area": "anti-monolith", "statement": "A file with >= 900 LOC has restricted growth: max +20 LOC, +2 exports, +1 internal import per change. Where growth thresholds overlap, the stricter applicable rule takes precedence."}
 {"type": "rule", "id": "LOCAL.ARCH.003", "area": "anti-monolith", "statement": "A new file must not exceed 400 LOC, 25 exports, or 15 internal imports at creation."}
@@ -13,7 +13,7 @@
 {"type": "rule", "id": "LOCAL.CODE.002", "area": "code-quality", "statement": "Non-ASCII characters are forbidden in source code comments, commit messages, specifications, and contracts."}
 {"type": "rule", "id": "LOCAL.CODE.003", "area": "code-quality", "statement": "Added or modified lines in .py and .js files must not exceed 100 characters."}
 {"type": "rule", "id": "LOCAL.CODE.004", "area": "code-quality", "statement": "Long function calls and collection literals in .py and .js must use parenthesized multi-line formatting when the line would exceed 100 characters."}
-{"type": "rule", "id": "LOCAL.DOCS.001", "area": "docs-gate", "statement": "Any change to src/, plugins/, or docs/ requires a corresponding new file under docs/change_fragments/. Direct editing of docs/changes.md is forbidden."}
+{"type": "rule", "id": "LOCAL.DOCS.001", "area": "docs-gate", "statement": "The pull request description is the changelog for any change to src/, plugins/, or docs/. It must record scope, changed paths, executed commands and exit codes, criterion results and residual risk. Separate change-fragment files are not required; direct editing of docs/changes.md is forbidden."}
 {"type": "rule", "id": "LOCAL.SPEC.001", "area": "specification", "statement": "If a specification change is needed, make it before the implementation change, in a separate commit."}
 {"type": "rule", "id": "LOCAL.SPEC.002", "area": "specification", "statement": "If a code deficiency is found and the specification is correct, fix the code only. Changing the specification to match broken code is forbidden."}
 {"type": "rule", "id": "LOCAL.SPEC.003", "area": "specification", "statement": "If both the code and the specification are deficient, both must be changed."}
