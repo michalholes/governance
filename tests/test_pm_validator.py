@@ -268,15 +268,6 @@ def _snapshot_zip(path: Path, members: dict[str, bytes]) -> None:
     _write_zip(path, _with_spec(members))
 
 
-def _patch_members_with_fragment(
-    relpath: str, before: str, after: str, fragment_path: str, fragment_text: str
-) -> dict[str, bytes]:
-    return {
-        _safe_member(relpath): _git_patch(relpath, before, after),
-        _safe_member(fragment_path): _added_patch(fragment_path, fragment_text),
-    }
-
-
 def _run(instructions_zip: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(SCRIPT), *args, str(instructions_zip), "--skip-external-gates"],
@@ -324,6 +315,50 @@ def test_initial_mode_passes(tmp_path: Path) -> None:
     assert "RESULT: PASS" in proc.stdout
     assert "RULE MONOLITH: PASS" in proc.stdout
     assert "RULE PACK_RECOMPUTE: PASS - recompute_match" in proc.stdout
+
+
+def test_docs_gate_accepts_pr_description_changelog_without_fragment(tmp_path: Path) -> None:
+    relpath = "src/sample.py"
+    before = "def value():\n    return 1\n"
+    after = "def value():\n    return 2\n"
+    snapshot = tmp_path / f"{DEFAULT_TARGET}-main_666.zip"
+    patch_zip = tmp_path / "issue_601_v2.zip"
+    instructions_zip = _instructions_zip(tmp_path / "instructions.zip")
+    _snapshot_zip(snapshot, {relpath: before.encode("utf-8")})
+    _patch_zip(patch_zip, {_safe_member(relpath): _git_patch(relpath, before, after)})
+
+    proc = _run(
+        instructions_zip,
+        "601",
+        COMMIT,
+        str(patch_zip),
+        "--workspace-snapshot",
+        str(snapshot),
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "RULE DOCS_GATE: PASS - pr_description_changelog" in proc.stdout
+
+
+def test_docs_gate_rejects_direct_changes_md_edit(tmp_path: Path) -> None:
+    relpath = "docs/changes.md"
+    before = "old\n"
+    after = "new\n"
+    snapshot = tmp_path / f"{DEFAULT_TARGET}-main_666.zip"
+    patch_zip = tmp_path / "issue_601_v2.zip"
+    instructions_zip = _instructions_zip(tmp_path / "instructions.zip")
+    _snapshot_zip(snapshot, {relpath: before.encode("utf-8")})
+    _patch_zip(patch_zip, {_safe_member(relpath): _git_patch(relpath, before, after)})
+
+    proc = _run(
+        instructions_zip,
+        "601",
+        COMMIT,
+        str(patch_zip),
+        "--workspace-snapshot",
+        str(snapshot),
+    )
+    assert proc.returncode == 1
+    assert "RULE DOCS_GATE: FAIL - direct_changes_md_edit" in proc.stdout
 
 
 def test_initial_mode_passes_with_target_file(tmp_path: Path) -> None:
@@ -939,13 +974,9 @@ def test_initial_mode_passes_with_specification_authority_source(tmp_path: Path)
             source_path="governance/specification.jsonl",
         ),
     )
-    fragment_path = "docs/change_fragments/issue_602.txt"
     _patch_zip(
         patch_zip,
-        {
-            _safe_member(relpath): _git_patch(relpath, before, after),
-            _safe_member(fragment_path): _added_patch(fragment_path, "issue 602\n"),
-        },
+        {_safe_member(relpath): _git_patch(relpath, before, after)},
         issue="602",
     )
 
@@ -1072,14 +1103,13 @@ def test_external_gate_pass_when_tool_succeeds(tmp_path: Path) -> None:
 
 def test_external_gate_fail_causes_overall_fail(tmp_path: Path) -> None:
     relpath = "src/sample.py"
-    fp = "docs/change_fragments/issue_601_fail.txt"
     before = "def value():\n    return 1\n"
     after = "def value():\n    return 2\n"
     snapshot = tmp_path / f"{DEFAULT_TARGET}-main_666.zip"
     patch_zip = tmp_path / "issue_601_v2.zip"
     instructions_zip = _instructions_zip(tmp_path / "instructions.zip")
     _snapshot_zip(snapshot, {relpath: before.encode("utf-8")})
-    members = _patch_members_with_fragment(relpath, before, after, fp, "issue 601 fail\n")
+    members = {_safe_member(relpath): _git_patch(relpath, before, after)}
     _patch_zip(patch_zip, members)
     tools = tmp_path / "tools_fail"
     tools.mkdir()
@@ -1104,14 +1134,13 @@ def test_external_gate_fail_causes_overall_fail(tmp_path: Path) -> None:
 
 def test_external_gate_unverified_does_not_force_fail(tmp_path: Path) -> None:
     relpath = "src/sample.js"
-    fragment_path = "docs/change_fragments/issue_601_js.txt"
     before = "export const value = 1;\n"
     after = "export const value = 2;\n"
     snapshot = tmp_path / f"{DEFAULT_TARGET}-main_666.zip"
     patch_zip = tmp_path / "issue_601_v2.zip"
     instructions_zip = _instructions_zip(tmp_path / "instructions.zip")
     _snapshot_zip(snapshot, {relpath: before.encode("utf-8")})
-    members = _patch_members_with_fragment(relpath, before, after, fragment_path, "issue 601 js\n")
+    members = {_safe_member(relpath): _git_patch(relpath, before, after)}
     _patch_zip(patch_zip, members)
     tools = tmp_path / "tools_unverified"
     tools.mkdir()
@@ -1129,7 +1158,7 @@ def test_external_gate_unverified_does_not_force_fail(tmp_path: Path) -> None:
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "RULE EXTERNAL_GATE:PYTEST: UNVERIFIED_ENVIRONMENT" in proc.stdout
     assert "RESULT: PASS" in proc.stdout
-    no_rel = "docs/change_fragments/example.txt"
+    no_rel = "docs/notes/example.txt"
     no_snap = tmp_path / f"{DEFAULT_TARGET}-main_667.zip"
     no_patch = tmp_path / "issue_601_v3.zip"
     _snapshot_zip(no_snap, {no_rel: b"before\n"})
