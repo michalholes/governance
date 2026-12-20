@@ -256,9 +256,10 @@ def _docs_gate(decision_paths: list[str]) -> RuleResult:
         return RuleResult("DOCS_GATE", "PASS", "not_triggered")
     if any(path == "docs/changes.md" for path in decision_paths):
         return RuleResult("DOCS_GATE", "FAIL", "direct_changes_md_edit")
-    has_fragment = any(path.startswith("docs/change_fragments/") for path in decision_paths)
-    detail = "fragment_present" if has_fragment else "missing_change_fragment"
-    return RuleResult("DOCS_GATE", "PASS" if has_fragment else "FAIL", detail)
+    # RULE.PMI.0166 (D-007): the pull request description is the changelog.
+    # A separate docs/change_fragments/ artifact is not required; the PR text
+    # is verified at pull request level, not from the patch artifact.
+    return RuleResult("DOCS_GATE", "PASS", "pr_description_changelog")
 
 
 def _iter_zip_files(path: Path) -> dict[str, bytes]:
